@@ -30,6 +30,17 @@ logging.basicConfig(
 log = logging.getLogger("battleship-mod-bot")
 
 
+# discord.py logs a WARNING about missing PyNaCl every startup if the
+# optional voice dep isn't installed. We don't do voice. Drop the noise so
+# PowerShell hosts don't render it as a scary red NativeCommandError.
+class _DropPyNaClWarning(logging.Filter):
+    def filter(self, record):
+        return "PyNaCl" not in record.getMessage()
+
+
+logging.getLogger("discord.client").addFilter(_DropPyNaClWarning())
+
+
 def load_config(path: str) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)

@@ -34,5 +34,13 @@ if (-not (Test-Path $python)) {
     exit 2
 }
 
-# Tee stdout+stderr to bot.log AND show in console when run interactively.
-& $python -m src.bot 2>&1 | Tee-Object -FilePath (Join-Path $ProjectRoot 'bot.log') -Append
+# From here on, switch off Stop mode: a long-running native process that
+# logs to stderr (e.g. discord.py warnings) would otherwise terminate the
+# script via PowerShell's ErrorRecord-from-stderr behavior. We also pipe
+# through ForEach-Object to flatten ErrorRecord objects into plain strings
+# so they don't render as red errors in the console / Tee'd log.
+$ErrorActionPreference = 'Continue'
+
+& $python -m src.bot 2>&1 |
+    ForEach-Object { "$_" } |
+    Tee-Object -FilePath (Join-Path $ProjectRoot 'bot.log') -Append
