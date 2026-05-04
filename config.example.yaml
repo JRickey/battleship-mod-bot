@@ -34,18 +34,26 @@ rom:
   # catching coincidental small files.
   min_size_bytes: 4194304
 
-  # Optional: SHA-256 hashes of specific ROM dumps. Add the canonical
-  # SSB64 (US) baserom hash here so it gets caught even if renamed.
-  # Use `python -m tools.hash_file <path>` to compute.
-  sha256_blocklist: []
-    # - "0000000000000000000000000000000000000000000000000000000000000000"
+  # SHA-256 hashes of specific ROM dumps. Caught even if renamed to a
+  # non-ROM extension (the magic-byte sniffer covers raw ROMs in any
+  # byte order, but a hash match also catches truncated / re-headered
+  # copies that don't start with the standard N64 magic).
+  # Use `python -m tools.hash_file <path>` to add more.
+  sha256_blocklist:
+    # SSB64 US baserom (.z64, big-endian native)
+    - "15592e79d3c5295cef4371d4992f0bd25bec2102fc29644c93e682f7ea99ef3d"
 
 o2r:
-  # SHA-256 of the canonical BattleShip.o2r build(s). Modder .o2r files
-  # produced from a recompiled decomp will not match these. Add the hash
-  # of every official BattleShip.o2r release after you cut it.
-  canonical_sha256: []
-    # - "0000000000000000000000000000000000000000000000000000000000000000"
+  # SHA-256 of every official BattleShip.o2r build. Modder .o2r files
+  # produced from a recompiled / modified decomp will not match these
+  # (the bytes differ), so they pass through.
+  #
+  # Each release of BattleShip will produce a new SHA (decomp + Torch
+  # commits change the contents). After cutting a release, run:
+  #   python -m tools.hash_file path/to/new/BattleShip.o2r
+  # and prepend the hash to this list.
+  canonical_sha256:
+    - "e43bc54e85a8eade5b6d3ec5327ecfb947b624b530af2c308f0c67b65b849e9c"
 
 links:
   # Hard blocklist - delete + (optional) ban. Common file-host domains
