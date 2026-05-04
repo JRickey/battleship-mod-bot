@@ -1,0 +1,31 @@
+[Unit]
+Description=battleship-mod-bot Discord moderation bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=botuser
+Group=botuser
+WorkingDirectory=/opt/battleship-mod-bot
+EnvironmentFile=/opt/battleship-mod-bot/.env
+ExecStart=/opt/battleship-mod-bot/.venv/bin/python -m src.bot
+Restart=on-failure
+RestartSec=5s
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/battleship-mod-bot
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

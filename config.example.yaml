@@ -1,0 +1,103 @@
+discord:
+  # Empty list = enforce in every guild the bot is in.
+  # Lock to specific guild IDs in production.
+  guild_ids: []
+
+  # Members with these role names (or administrator perm) are never scanned.
+  exempt_roles:
+    - Moderator
+    - Admin
+    - Owner
+
+  # Channel ID where every action is logged. null disables logging.
+  log_channel_id: null
+
+scanning:
+  # Skip attachments larger than this. Discord's free upload cap is 25 MiB
+  # but boosted servers go up to 500 MiB. 200 MiB is a sane ceiling.
+  max_attachment_bytes: 209715200
+
+  # If true, the bot opens .zip / .o2r / .otr containers and hashes each
+  # entry against the blocklists below. Set false to disable.
+  scan_containers: true
+
+  # Bail on archives with more entries than this (zip-bomb guard).
+  max_container_entries: 2000
+
+rom:
+  # Filename extension match. Combined with the size threshold below to
+  # avoid flagging unrelated tiny files that happen to use these names.
+  extensions: [".z64", ".n64", ".v64"]
+
+  # Anything matching the extension list AND >= this size is treated as a ROM.
+  # 4 MiB picks up every commercial N64 ROM (smallest is 4 MiB) without
+  # catching coincidental small files.
+  min_size_bytes: 4194304
+
+  # Optional: SHA-256 hashes of specific ROM dumps. Add the canonical
+  # SSB64 (US) baserom hash here so it gets caught even if renamed.
+  # Use `python -m tools.hash_file <path>` to compute.
+  sha256_blocklist: []
+    # - "0000000000000000000000000000000000000000000000000000000000000000"
+
+o2r:
+  # SHA-256 of the canonical BattleShip.o2r build(s). Modder .o2r files
+  # produced from a recompiled decomp will not match these. Add the hash
+  # of every official BattleShip.o2r release after you cut it.
+  canonical_sha256: []
+    # - "0000000000000000000000000000000000000000000000000000000000000000"
+
+links:
+  # Hard blocklist - delete + (optional) ban. Common file-host domains
+  # used to share pirated ROMs and asset archives.
+  blocklist:
+    - mediafire.com
+    - mega.nz
+    - mega.co.nz
+    - anonfiles.com
+    - anonfile.com
+    - bayfiles.com
+    - gofile.io
+    - pixeldrain.com
+    - krakenfiles.com
+    - dropmefiles.com
+    - 1fichier.com
+    - rapidgator.net
+    - uploaded.net
+    - uploaded.to
+    - turbobit.net
+    - nitroflare.com
+    - file.io
+    - sendspace.com
+    - zippyshare.com
+    - workupload.com
+    - 4shared.com
+    - filebin.net
+    - we.tl
+    - wetransfer.com
+    - catbox.moe
+    - litterbox.catbox.moe
+
+  # Soft blocklist - delete only, no ban. Hosts that carry plenty of
+  # legit content but also get used for piracy. Tune per server taste.
+  warn_only:
+    - drive.google.com
+    - dropbox.com
+    - 1drv.ms
+    - onedrive.live.com
+
+actions:
+  on_rom_or_canonical_o2r:
+    delete: true
+    ban: true
+    # Discord ban: number of seconds of recent message history to delete
+    # (max 604800 = 7 days). 0 = leave history.
+    delete_message_seconds: 0
+
+  on_blocked_link:
+    delete: true
+    ban: false
+
+  on_warn_link:
+    delete: true
+    ban: false
